@@ -3,104 +3,73 @@
 
 struct Node {
     int data;
-    struct Node* left;
-    struct Node* right;
+    struct Node *left, *right;
 };
 
-struct Node* createNode(int value) {
-    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
-    if (newNode == NULL) {
-        printf("Memory allocation failed!\n");
-        return NULL;
+struct Node *createNode(int value) {
+    struct Node *n = (struct Node *)malloc(sizeof(struct Node));
+    if (n == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
     }
-    newNode->data = value;
-    newNode->left = NULL;
-    newNode->right = NULL;
-    return newNode;
+    n->data = value;
+    n->left = n->right = NULL;
+    return n;
 }
 
-struct Node* insert(struct Node* root, int value) {
-    if (root == NULL) {
+struct Node *insert(struct Node *root, int value) {
+    if (root == NULL)
         return createNode(value);
-    }
-
-    if (value < root->data) {
+    if (value < root->data)
         root->left = insert(root->left, value);
-    } else if (value > root->data) {
+    else if (value > root->data)
         root->right = insert(root->right, value);
-    }
-
+    else
+        printf("%d already exists, skipped\n", value);
     return root;
 }
 
-struct Node* search(struct Node* root, int key) {
-    if (root == NULL || root->data == key) {
-        return root;
-    }
-
-    if (key < root->data) {
-        return search(root->left, key);
-    }
-    return search(root->right, key);
+void preorder(struct Node *root) {
+    if (root == NULL) return;
+    printf("%d ", root->data);
+    preorder(root->left);
+    preorder(root->right);
 }
 
-void inorderTraversal(struct Node* root) {
-    if (root != NULL) {
-        inorderTraversal(root->left);
-        printf("%d ", root->data);
-        inorderTraversal(root->right);
-    }
+void inorder(struct Node *root) {
+    if (root == NULL) return;
+    inorder(root->left);
+    printf("%d ", root->data);
+    inorder(root->right);
 }
 
-void preorderTraversal(struct Node* root) {
-    if (root != NULL) {
-        printf("%d ", root->data);
-        preorderTraversal(root->left);
-        preorderTraversal(root->right);
-    }
-}
-
-void postorderTraversal(struct Node* root) {
-    if (root != NULL) {
-        postorderTraversal(root->left);
-        postorderTraversal(root->right);
-        printf("%d ", root->data);
-    }
+void postorder(struct Node *root) {
+    if (root == NULL) return;
+    postorder(root->left);
+    postorder(root->right);
+    printf("%d ", root->data);
 }
 
 int main() {
-    struct Node* root = NULL;
+    struct Node *root = NULL;
+    int n, value;
 
-    root = insert(root, 8);
-    root = insert(root, 5);
-    root = insert(root, 10);
-    root = insert(root, 4);
-    root = insert(root, 7);
-    root = insert(root, 6);
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
 
-    printf("Inorder traversal (sorted): ");
-    inorderTraversal(root);
+    printf("Enter %d elements: ", n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &value);
+        root = insert(root, value);
+    }
+
+    printf("\nPreorder : ");
+    preorder(root);
+    printf("\nInorder  : ");
+    inorder(root);
+    printf("\nPostorder: ");
+    postorder(root);
     printf("\n");
-
-    printf("Preorder traversal:         ");
-    preorderTraversal(root);
-    printf("\n");
-
-    printf("Postorder traversal:        ");
-    postorderTraversal(root);
-    printf("\n\n");
-
-    int key = 7;
-    if (search(root, key) != NULL)
-        printf("Search %d: Found\n", key);
-    else
-        printf("Search %d: Not found\n", key);
-
-    key = 20;
-    if (search(root, key) != NULL)
-        printf("Search %d: Found\n", key);
-    else
-        printf("Search %d: Not found\n", key);
 
     return 0;
 }
