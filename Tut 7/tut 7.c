@@ -1,134 +1,63 @@
+
 #include <stdio.h>
-#include <string.h>
 #include <math.h>
 
 #define size 100
 
-struct stack
-{
-    double s[size];
-    int top;
-} st;
+double stack[size];
+int top = -1;
 
-void push(double val);
-double pop();
-double post(char exp[]);
-
-int main()
-{
-    char exp[size];
-    double result;
-
-    printf("\nEnter any postfix expression: ");
-    scanf("%s", exp);
-
-    result = post(exp);
-
-    printf("\nThe evaluated expression is %f\n", result);
-
-    return 0;
+// Insert element into stack
+void push(double x) {
+    stack[++top] = x;
 }
 
-double post(char exp[])
-{
-    char ch;
-    double result, val, op1, op2;
-    int i = 0;
+// Remove element from stack
+double pop() {
+    return stack[top--];
+}
 
-    st.top = -1;
+// Evaluate postfix expression
+double post(char exp[]) {
+    int i;
+    double a, b;
 
-    while (exp[i] != '\0')
-    {
-        ch = exp[i];
+    // Read expression character by character
+    for (i = 0; exp[i] != '\0'; i++) {
 
-        if (ch >= '0' && ch <= '9')
-        {
-            val = ch - '0';
-            push(val);
-        }
-        else if (ch == '+' || ch == '-' || ch == '*' || ch == '/' || ch == '^')
-        {
-            if (st.top < 1)
-            {
-                printf("\nInvalid postfix expression!\n");
-                return 0;
+        // If character is a digit, push it
+        if (exp[i] >= '0' && exp[i] <= '9')
+            push(exp[i] - '0');
+
+        // If character is an operator
+        else {
+            b = pop();  // Second operand
+            a = pop();  // First operand
+
+            // Perform operation and push result
+            switch (exp[i]) {
+                case '+': push(a + b); break;
+                case '-': push(a - b); break;
+                case '*': push(a * b); break;
+                case '/': push(a / b); break;
+                case '^': push(pow(a, b)); break;
             }
-
-            op2 = pop();
-            op1 = pop();
-
-            switch (ch)
-            {
-                case '+':
-                    result = op1 + op2;
-                    break;
-
-                case '-':
-                    result = op1 - op2;
-                    break;
-
-                case '*':
-                    result = op1 * op2;
-                    break;
-
-                case '/':
-                    if (op2 == 0)
-                    {
-                        printf("\nDivision by zero is not allowed!\n");
-                        return 0;
-                    }
-                    result = op1 / op2;
-                    break;
-
-                case '^':
-                    result = pow(op1, op2);
-                    break;
-            }
-
-            push(result);
         }
-        else
-        {
-            printf("\nInvalid character in expression!\n");
-            return 0;
-        }
-
-        i++;
     }
 
-    if (st.top != 0)
-    {
-        printf("\nInvalid postfix expression!\n");
-        return 0;
-    }
-
+    // Return final result
     return pop();
 }
 
-void push(double val)
-{
-    if (st.top >= size - 1)
-    {
-        printf("\nStack Full\n");
-        return;
-    }
+int main() {
+    char exp[size];
 
-    st.top++;
-    st.s[st.top] = val;
-}
+    // Accept postfix expression
+    printf("Enter postfix expression: ");
+    scanf("%s", exp);
 
-double pop()
-{
-    double val;
+    // Display evaluated result
+    printf("Result = %f", post(exp));
 
-    if (st.top == -1)
-    {
-        printf("\nStack is empty\n");
-        return 0;
-    }
-
-    val = st.s[st.top];
-    st.top--;
-
-    return val;
+    return 0;
 }
